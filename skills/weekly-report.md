@@ -201,6 +201,10 @@ From DD/MM to DD/MM  **: Samourai crew**
 
 > ⚠️ High priority · 🆕 New this week · ✅ Approved by a merger · 📥 Waiting for first review · 🚫 Don't merge · 💥 Merge conflict
 
+**📊 Stats**
+
+---
+
 ## Gno Core (/gnolang/gno)
 
 **⭐ Highlight**
@@ -254,10 +258,6 @@ From DD/MM to DD/MM  **: Samourai crew**
 **🔍 Reviews by the crew**
 
 > ✅ Approved · 🔁 Changes requested · 💬 Commented
-
----
-
-**📊 Stats**
 
 ---
 
