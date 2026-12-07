@@ -251,6 +251,16 @@ From DD/MM to DD/MM  **: Samourai crew**
 
 ---
 
+**🔍 Reviews by the crew**
+
+> ✅ Approved · 🔁 Changes requested · 💬 Commented
+
+---
+
+**📊 Stats**
+
+---
+
 **📝 NOTE:**
 ```
 
@@ -264,6 +274,8 @@ From DD/MM to DD/MM  **: Samourai crew**
 - **Ordering within sections:** ⚠️ → ✅ → plain → 🚫 → 📥 → 💥. Conflicting PRs always last, grouped together. Within each group: fixes → features → chores; same tier: older first.
 - **Highlight section:** core rule; `context.md` `highlight:` lines are not a source, entries may use free-text formatting. A merged or closed PR drops out, overriding the core rule's *never drop*: it is already carried by **🎉 PR Merged**, and listing it twice reads as still open. A Highlight entry appears only there, never also in a category section.
 - **The Highlight block lives on the publishing platform, not here.** The report is posted elsewhere and the team edits Highlight there, so the previous period's `report.md` in this repo is always behind: falling back to it silently drops whatever they added. Ask for the block every period, and write the answer back into the previous period's `report.md` so the record stops drifting.
+- **Reviews by the crew:** one line per review the crew left on someone else's PR this period, last review per PR per reviewer: `- <state emoji> <title> - <url> - <pr author> - <reviewer> (<DD/MM>)`, ordered 🔁 → ✅ → 💬, oldest first. A week with none reads `- None this week.`
+- **Stats:** the crew's PRs opened, PRs opened earlier that took a commit this period, PRs merged, issues opened, and reviews given with the PRs they landed on, as the profile's `format.stats` lines print them.
 - `NOTE` left empty — team fills manually.
 
 ### 6. Save & present
