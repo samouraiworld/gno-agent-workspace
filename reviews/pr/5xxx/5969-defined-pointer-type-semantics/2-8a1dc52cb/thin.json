@@ -1,0 +1,95 @@
+{
+  "head": "8a1dc52cb3781a0c1043346e7fb43811aab8b2e4",
+  "cells": [
+    {
+      "section": "GnoVM execution: types, values, gas and allocation",
+      "unit": "test expectations",
+      "files": [
+        "gnovm/tests/files/method47.gno",
+        "gnovm/tests/files/method48.gno",
+        "gnovm/tests/files/method49.gno",
+        "gnovm/tests/files/method50.gno",
+        "gnovm/tests/files/ptr12.gno",
+        "gnovm/tests/files/ptr13.gno",
+        "gnovm/tests/files/ptr14.gno",
+        "gnovm/tests/files/ptr15.gno",
+        "gnovm/tests/files/ptr16.gno",
+        "gnovm/tests/files/ptr17.gno",
+        "gnovm/tests/files/struct64.gno",
+        "gnovm/tests/files/struct64b.gno",
+        "gnovm/tests/files/struct64c.gno",
+        "gnovm/tests/files/struct65.gno"
+      ],
+      "why": "the filetests' `// Output:` / `// Error:` directives are comment lines, blanked in the copy I was allowed to read, so I walked the programs but not the expected messages"
+    },
+    {
+      "section": "none",
+      "unit": "Method expressions `D1.Foo` and `(*D1).Foo` resolve through dt.GetUnboundPathForName on D1, not through the gated embedWalk. Do they reject as Go does (a defined pointer type has an empty method set), or panic `should not happen` / resolve through the base? Also, `ct.Elt.(*DeclaredType)` panics bare on `(*struct{...}).M`.",
+      "files": [
+        "gnovm/pkg/gnolang/preprocess.go"
+      ],
+      "why": "a lead find:pkg-gnolang:B-reach+bounds+catalog returned"
+    },
+    {
+      "section": "GnoVM execution: types, values, gas and allocation",
+      "unit": "effectiveStructSurface caches st.effectiveFields/effectiveMethods when `fully`. A struct evaluated while an embedded alias-to-pointer placeholder still has a nil Elt (the predefine order in candidate 1) gets a zero sub-surface with ok=true and caches an undercount. Does that let a struct past MaxStructFields / MaxInterfaceMethods through validateStructFields?",
+      "files": [
+        "gnovm/pkg/gnolang/types.go"
+      ],
+      "why": "a lead find:pkg-gnolang:B-reach+bounds+catalog returned"
+    },
+    {
+      "section": "none",
+      "unit": "The amino/pb3 Unmarshal sets goo.Embedded = bool(v) directly, bypassing fillEmbeddedName's new rejection: can an amino-decoded TypedValue introduce a struct with an embedded defined-pointer field into VM lookups, and does resolveEmbedNode/lookup then handle that node safely (or panic in buildEmbeddedTrail)?",
+      "files": [
+        "gnovm/pkg/gnolang/pb3_gen.go"
+      ],
+      "why": "a lead find:pkg-gnolang:mistral-A-lines+removed returned"
+    },
+    {
+      "section": "none",
+      "unit": "For a field promoted through a defined-pointer root (x.A where type D1 *D2), buildEmbeddedTrail now emits a VPDerefField trail via the PointerType case at types.go:3268-3280: does the machine's runtime evaluation of that trail dereference exactly once and turn a nil x into a clean runtime error rather than a panic?",
+      "files": [
+        "gnovm/pkg/gnolang/machine.go"
+      ],
+      "why": "a lead find:pkg-gnolang:mistral-A-lines+removed returned"
+    },
+    {
+      "section": "GnoVM execution: types, values, gas and allocation",
+      "unit": "run-settled properties of the change (panic elimination across all shapes, gas equality with base, filetest outputs)",
+      "files": [
+        "gnovm/tests/files/ptr12.gno",
+        "gnovm/tests/files/ptr13.gno",
+        "gnovm/tests/files/ptr14.gno",
+        "gnovm/tests/files/ptr15.gno",
+        "gnovm/tests/files/ptr16.gno",
+        "gnovm/tests/files/ptr17.gno",
+        "gnovm/tests/files/struct64.gno",
+        "gnovm/tests/files/struct64b.gno",
+        "gnovm/tests/files/struct64c.gno",
+        "gnovm/tests/files/struct65.gno",
+        "gnovm/tests/files/method47.gno",
+        "gnovm/tests/files/method48.gno",
+        "gnovm/tests/files/method49.gno",
+        "gnovm/tests/files/method50.gno"
+      ],
+      "why": "round instruction: run no test and build no repro"
+    },
+    {
+      "section": "GnoVM execution: types, values, gas and allocation",
+      "unit": "whole-file walk of the hot code file",
+      "files": [
+        "gnovm/pkg/gnolang/types.go"
+      ],
+      "why": "budget spent on the changed regions and one-hop neighborhoods per framing A"
+    },
+    {
+      "section": "GnoVM execution: types, values, gas and allocation",
+      "unit": "exhaustive enumeration of type-graph shapes",
+      "files": [
+        "gnovm/pkg/gnolang/types.go"
+      ],
+      "why": "framing A forbids building repros; enumeration is the judge's run in candidate 1's verify_by"
+    }
+  ]
+}
