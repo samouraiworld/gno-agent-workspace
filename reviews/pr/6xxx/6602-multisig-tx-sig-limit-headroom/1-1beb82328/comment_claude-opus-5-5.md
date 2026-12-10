@@ -29,7 +29,13 @@ rm tm2/pkg/sdk/auth/judge1_test.go
 The signer here is a 32-key multisig: six 1-of-1 levels over a 1-of-25 key holding one real leaf and 24 empty keys. Each `VerifyBytes` call on it costs more than on the same six levels without the 24 empty keys:
 
 ```text
-@OUTPUT@
+BenchmarkJudge1VerifyBytes/chain-w6-16         	    9328	    125850 ns/op
+BenchmarkJudge1VerifyBytes/chain-w6-16         	    8790	    125120 ns/op
+BenchmarkJudge1VerifyBytes/chain-w6-16         	    9709	    122743 ns/op
+BenchmarkJudge1VerifyBytes/w6m25-16            	    8650	    140676 ns/op
+BenchmarkJudge1VerifyBytes/w6m25-16            	    8103	    144111 ns/op
+BenchmarkJudge1VerifyBytes/w6m25-16            	    8811	    139817 ns/op
+ok  	github.com/gnolang/gno/tm2/pkg/sdk/auth	7.197s
 ```
 
 [`ValidateSigCount`](https://github.com/gnolang/gno/blob/1beb82328deef2ac92073bc856fa3616885d9c0e/tm2/pkg/sdk/auth/ante.go#L418-L419) counts such a signer as one leaf against `tx_sig_limit`, so at 16 up to 15 of them pass before a 16th fails the transaction. A signer whose signature matches only the legacy sign payload, the older encoding the ante handler still accepts, goes through `VerifyBytes` twice, so 15 signers × 2 calls × the ADR's [20 µs per call](https://github.com/gnolang/gno/blob/1beb82328deef2ac92073bc856fa3616885d9c0e/tm2/adr/pr6602_multisig_tx_sig_limit_headroom.md?plain=1#L29) is 0.6 ms.
