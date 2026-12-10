@@ -1,0 +1,61 @@
+{
+  "verdicts": [
+    {
+      "index": 1,
+      "state": "CONFIRMED",
+      "band": "Nit",
+      "file": "tm2/pkg/crypto/multisig/threshold_pubkey.go",
+      "line": 68,
+      "angle": "cost",
+      "tldr": "The unpaid duplicate scan does grow with the new bounds and with the signer count, but it measures about 15 µs per VerifyBytes call. That is roughly 0.45 ms on a refused transaction at a limit of 16, small next to the secp256k1 cost the ADR already prices.",
+      "details": "At head, a 1-of-1x6 over a 1-of-25 key holding 24 empty threshold keys takes 138-149 µs per VerifyBytes, against 123-133 µs for the same chain unpadded. That is about 15 µs of the re-run scan per call, versus about 5 µs for the 14-key shape at the merge base. A legacy-payload signer pays it twice (ante.go:363/379), and every signer before the failing one pays it, so the extra unpaid CheckTx work is linear in TxSigLimit: about 2x15 µs x15 ≈ 0.45 ms at the highest limit, 16. Each such signer also costs about 250 µs of secp256k1 verification, which the ADR's last cost row already prices per rejected transaction (about 4 ms at 16). At N=6 the whole refused transaction (2.30-2.69 ms padded, 2.28-2.51 ms chain) does not separate from benchmark noise. What the finding shows is a missing line in the ADR's per-transaction cost total, not code doing something it shouldn't. Fix: in the ADR's cost table, multiply the per-call scan figure out per transaction (about 0.5 ms at a limit of 16 for legacy-payload signers before the failing one). No code change.",
+      "questions": {
+        "present": "threshold_pubkey.go:68 MaxTotalKeys = 32, scan at threshold_pubkey.go:128-129, re-run per level via VerifyBytes at threshold_pubkey.go:226",
+        "ships": "ante.go:363 and ante.go:379 call VerifyBytes for every signer on the consensus path",
+        "shown_wrong": "tests/judge-1-padded-signers_test.go: BenchmarkJudge1VerifyBytes w6m25 vs chain-w6 about +15 µs per call at head, w4m9 vs chain-w4 about +5 µs at base",
+        "not_handled": "tm2/adr/pr6602_multisig_tx_sig_limit_headroom.md:29 prices the scan per VerifyBytes call only, but :35 already prices the larger per-signer secp256k1 work per transaction"
+      },
+      "how": "unit test",
+      "where": "head and merge base",
+      "tried": "present threshold_pubkey.go:68 and :128-129, ships ante.go:363/379, shown wrong BenchmarkJudge1VerifyBytes and BenchmarkJudge1PaddedSigners, not handled ADR :29 per call only but :35 prices the dominant per-signer cost",
+      "head": "VerifyBytes w6m25 138-149 µs/op vs chain-w6 123-133 µs/op, refused tx N=6 w6m25 2.30-2.69 ms vs chain-w6 2.28-2.51 ms",
+      "base": "VerifyBytes w4m9 127-131 µs/op vs chain-w4 121-128 µs/op, w6m25 refused by the base bounds",
+      "fix": "",
+      "repro_path": "tests/judge-1-padded-signers_test.go",
+      "base_behaves_the_same": false,
+      "disclosure": false,
+      "evidence": "how: unit test; where: head and merge base; tried: present threshold_pubkey.go:68 and :128-129, ships ante.go:363/379, shown wrong BenchmarkJudge1VerifyBytes and BenchmarkJudge1PaddedSigners, not handled ADR :29 per call only but :35 prices the dominant per-signer cost; head: VerifyBytes w6m25 138-149 µs/op vs chain-w6 123-133 µs/op, refused tx N=6 w6m25 2.30-2.69 ms vs chain-w6 2.28-2.51 ms; base: VerifyBytes w4m9 127-131 µs/op vs chain-w4 121-128 µs/op, w6m25 refused by the base bounds",
+      "refuted_by": "",
+      "verify_by": "Benchmark NewAnteHandler in CheckTx (simulate=false) on the trigger tx at head constants and again with MaxTotalKeys/MaxNestingDepth set to 14/6 (shape rescaled: 4 wrappers over a 1-of-9), at TxSigLimit 7 and 16, with N = 1, 2, 4, 8, 16 passing signers. Report ns/op for the whole refused tx against the ADR's 4.5-4.7 ms per rejected transaction, and count leaf.Equals calls per tx: expect about N x 4,200 at head and N x 360 at base."
+    },
+    {
+      "index": 3,
+      "state": "PLAUSIBLE",
+      "band": "Suggestion",
+      "file": "tm2/pkg/sdk/auth/params.go",
+      "line": 119,
+      "angle": "consensus",
+      "tldr": "The looser bounds apply at every height, so a recorded transaction after 2,158,759 that falls between the old and new bounds would replay differently. Nothing here shows that such a transaction exists, and the ADR names the release-candidate replay as the step that covers those blocks.",
+      "details": "Params.Validate and validateStructure read compile-time constants and never the block height. The same tx_sig_limit write of 8 or 16 is refused at the merge base and accepted at head, so a block holding one would change result on replay. The ADR declares the change consensus-breaking and halt-release only, and says gnoreplay covered heights 1,651,501 to 2,158,759 with the RC replay to cover the rest. Whether gnoland-1 recorded any such transaction after 2,158,759 needs the chain's tx index or a gnoreplay run, neither of which is reachable from the sandbox. Fix: before the halt, run gnoreplay with this binary from 2,158,760 to the tip and record the result in the ADR. Add a height gate only if that replay diverges.",
+      "questions": {
+        "present": "params.go:119 cap from multisig.MaxTotalKeys, and threshold_pubkey.go:45/68, with no height read in either",
+        "ships": "WillSetParam runs Validate on every param write, and ante.go:467 runs ValidateStructure on every multisig signer",
+        "shown_wrong": "not shown: tests/judge-3-no-height-gate_test.go shows the result change for the same write, but no recorded gnoland-1 transaction in the window was found",
+        "not_handled": "tm2/adr/pr6602_multisig_tx_sig_limit_headroom.md:59 names the gnoreplay RC replay as the step that covers blocks after 2,158,759"
+      },
+      "how": "unit test",
+      "where": "head and merge base",
+      "tried": "present params.go:119 with no height read, ships WillSetParam and ante.go:467, shown wrong only as a result change for one write and no recorded tx found, not handled ADR :59 names the RC replay",
+      "head": "tx_sig_limit=8: Validate() = <nil>",
+      "base": "tx_sig_limit=8: Validate() = invalid tx signature limit: 8 exceeds 7, the most leaves multisig.MaxTotalKeys (14) admits",
+      "fix": "",
+      "repro_path": "tests/judge-3-no-height-gate_test.go",
+      "base_behaves_the_same": false,
+      "disclosure": false,
+      "evidence": "how: unit test; where: head and merge base; tried: present params.go:119 with no height read, ships WillSetParam and ante.go:467, shown wrong only as a result change for one write and no recorded tx found, not handled ADR :59 names the RC replay; head: tx_sig_limit=8: Validate() = <nil>; base: tx_sig_limit=8: Validate() = invalid tx signature limit: 8 exceeds 7, the most leaves multisig.MaxTotalKeys (14) admits",
+      "refuted_by": "",
+      "verify_by": "Search the gnoland-1 tx index for failed transactions after height 2,158,759 whose log contains 'invalid tx signature limit', 'more than 14 keys in total' or 'nested more than 6 levels deep'. Alternatively, run gnoreplay with the head binary from 2,158,760 to the tip and compare every app hash. Any hit refutes 'unchanged on replay'."
+    }
+  ],
+  "other_bugs": []
+}

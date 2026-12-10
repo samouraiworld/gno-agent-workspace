@@ -1,0 +1,34 @@
+{
+ "find:tm2-pkg:A-lines+removed@opus-5-5/xhigh": {
+  "model": "claude-opus-5-5",
+  "harness": "claude",
+  "effort": "xhigh",
+  "cost": 2.2748708000000004,
+  "session": "f04b3b90-862e-4491-a7c4-d065ee64cbcc",
+  "code": 0
+ },
+ "find:tm2-pkg:B-reach+bounds+catalog@opus-5-5/xhigh": {
+  "model": "claude-opus-5-5",
+  "harness": "claude",
+  "effort": "xhigh",
+  "cost": 2.4348822,
+  "session": "5ac60115-7cf1-47ac-a3ad-97ff1e63f445",
+  "code": 0
+ },
+ "reflect@opus-5-5/high": {
+  "model": "claude-opus-5-5",
+  "harness": "claude",
+  "effort": "high",
+  "cost": 0.7994437999999999,
+  "session": "fdd07160-2263-4695-8eba-053a8056fb45",
+  "code": 0
+ },
+ "judge:threshold_pubkey.go+1:2@opus-5-5/high": {
+  "model": "claude-opus-5-5",
+  "harness": "claude",
+  "effort": "high",
+  "cost": 1.9828301999999998,
+  "session": "07835ec8-46e9-4f69-95e7-782c18324dd0",
+  "code": 0
+ }
+}

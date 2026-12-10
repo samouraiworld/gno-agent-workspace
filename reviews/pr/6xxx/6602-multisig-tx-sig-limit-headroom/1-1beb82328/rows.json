@@ -1,0 +1,18 @@
+[
+  {
+    "angle": "A: cost at the raised boundary, per refused transaction rather than per VerifyBytes call",
+    "band": "Nit",
+    "file": "tm2/pkg/crypto/multisig/threshold_pubkey.go",
+    "index": 1,
+    "line": 68,
+    "state": "CONFIRMED"
+  },
+  {
+    "angle": "B-persisted-state",
+    "band": "Suggestion",
+    "file": "tm2/pkg/sdk/auth/params.go",
+    "index": 3,
+    "line": 119,
+    "state": "PLAUSIBLE"
+  }
+]

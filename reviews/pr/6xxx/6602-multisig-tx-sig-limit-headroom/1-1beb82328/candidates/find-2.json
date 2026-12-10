@@ -1,0 +1,131 @@
+{
+  "candidates": [
+    {
+      "file": "tm2/pkg/crypto/multisig/threshold_pubkey.go",
+      "line": 45,
+      "angle": "B-bounds",
+      "summary": "The unpaid CheckTx work for a refused multisig transaction grows with the raised bounds (7 decode levels instead of 6, up to 2,100 leaf comparisons per VerifyBytes instead of 180), and only a run can settle how much",
+      "failure_scenario": "A sender with a funded account sends CheckTx transactions that get refused, and the ante handler commits nothing, fee included. Per transaction the node runs the gas consumer's walk once and VerifyBytes twice (normal, then legacy payload) on the refused signer, plus one VerifyBytes per valid signer before it. Valid signers need at least one real leaf, so there are at most TxSigLimit of them. At depth 7 and 32 keys that is 3 x 7 decodes of the signature bytes and up to (TxSigLimit+1) x 2 x 2,100 Equals calls. The cost table in the ADR covers one VerifyBytes call only: 1.4 ms at depth 7 and 4.5-4.7 ms per refused transaction.",
+      "verify_by": "Benchmark the ante handler (simulate=false, CheckTx context) refusing each shape at merge base a9d308e (depth 6, 14 keys) and at head 1beb823. (a) A 1-of-1 chain MaxNestingDepth deep with a 450 KB and a 900 KB innermost signature that fails to verify. Expect head/base <= ~1.2, and time that doubles (never quadruples) when the size doubles. (b) Six 1-of-1 wrappers over a 1-of-25 key whose 25 constituents are leafless PubKeyMultisigThreshold{K: distinct}, with a set bit on one leafless constituent. Count validate's Equals calls (expect 2,100 at head, 180 at base); each VerifyBytes should take tens of microseconds. (c) TxSigLimit=16 with 16 valid signers of shape (b), each holding one real ed25519 leaf in the 1-of-25 key, then one refused leafless signer. Expect the whole ante call under ~1 ms. Anything above these numbers refutes the ADR's cost table.",
+      "fix_kind": "none",
+      "band": "Warning",
+      "quote": "const MaxNestingDepth = 7",
+      "mechanism": "Each nesting level adds one amino decode of the remaining signature in DefaultSigVerificationGasConsumer and two more in VerifyBytes (normal and legacy payload). VerifyBytes also re-runs validate's pairwise duplicate scan over the subtree's leaves at every level it reaches. All of this runs before a refusal, and a refusal commits no fee.",
+      "trigger": "A CheckTx transaction whose signer key is a 1-of-1 chain at the new depth around a ~900 KB signature, or a 1-of-25 key over leafless threshold constituents, which count 0 against TxSigLimit but 25 against MaxTotalKeys.",
+      "checked": true,
+      "run": false,
+      "evidence": "",
+      "repro_path": "",
+      "disclosure": false,
+      "catalog_line": ""
+    },
+    {
+      "file": "tm2/pkg/sdk/auth/params.go",
+      "line": 119,
+      "angle": "B-persisted-state",
+      "summary": "The looser bounds have no height gate, so past transactions can change result when replayed; the replay evidence covers only heights 1,651,501 to 2,158,759",
+      "failure_scenario": "Say a gnoland-1 block after height 2,158,759 holds a GovDAO ExecuteProposal that writes auth:p:tx_sig_limit=8 (the treasury fix this change enables) and that panicked under the old cap. Or it holds a signature whose multisig has 15-32 keys or is exactly 7 levels deep and was refused with ErrInvalidPubKey. A node running this binary over that block executes it successfully, which changes state and the app hash. A node syncing across that height then halts.",
+      "verify_by": "Search the gnoland-1 tx index for failed transactions after height 2,158,759 whose log contains 'invalid tx signature limit', 'more than 14 keys in total' or 'nested more than 6 levels deep'. Alternatively, run gnoreplay with the head binary from 2,158,760 to the tip and compare every app hash. Any hit refutes 'unchanged on replay'.",
+      "fix_kind": "code",
+      "band": "Warning",
+      "quote": "\tif maxLeaves := int64((multisig.MaxTotalKeys + 1) / 2); p.TxSigLimit > maxLeaves {",
+      "mechanism": "MaxTotalKeys, MaxNestingDepth and the Validate cap derived from them are compile-time constants read at every height. A block executed by this binary follows the new rules even where the original node applied the old ones.",
+      "trigger": "Any recorded gnoland-1 transaction after 2,158,759 that falls between the old and new bounds: a tx_sig_limit write of 8-16, or a multisig of 15-32 keys or 7 levels.",
+      "checked": true,
+      "run": false,
+      "evidence": "",
+      "repro_path": "",
+      "disclosure": false,
+      "catalog_line": ""
+    }
+  ],
+  "dropped": [],
+  "unfinished": [
+    {
+      "angle": "slice pack, blanked diff and project review notes",
+      "files": [
+        "tm2/pkg/crypto/multisig/threshold_pubkey.go",
+        "tm2/pkg/sdk/auth/params.go"
+      ],
+      "why": "run/slices.md, run/diff-blank.md and run/project/finder.md do not exist at the paths handed. I rebuilt the hunks by diffing trees/base against head-nocomments and dropping comment-only lines, and found callers and callees by grep over head-nocomments rather than from the pack."
+    },
+    {
+      "angle": "test files walked through their non-comment diff, not whole",
+      "files": [
+        "tm2/pkg/crypto/multisig/threshold_pubkey_test.go",
+        "tm2/pkg/sdk/auth/ante_multisig_test.go",
+        "tm2/adr/acd01fa29_multisig_key_structure_bounds.md"
+      ],
+      "why": "With no blanked diff available, I read the added and changed test lines plus the leaflessTx helper (ante_multisig_test.go:300-360, 440-520). For the acd01fa29 ADR I read only its 2-line change."
+    }
+  ],
+  "walked": [
+    "tm2/pkg/crypto/multisig/threshold_pubkey.go",
+    "tm2/pkg/sdk/auth/params.go",
+    "tm2/adr/pr6602_multisig_tx_sig_limit_headroom.md",
+    "tm2/pkg/crypto/multisig/threshold_pubkey_test.go",
+    "tm2/pkg/sdk/auth/ante_multisig_test.go",
+    "gno.land/pkg/integration/testdata/gnokey_multisig_tx_sig_limit.txtar",
+    "tm2/adr/acd01fa29_multisig_key_structure_bounds.md"
+  ],
+  "leads": [
+    {
+      "file": "tm2/pkg/sdk/auth/ante.go",
+      "line": 359,
+      "question": "In simulate mode (verifySig false), a signer whose root threshold key has K=0 (the leaflessTx shape) passes the gas consumer: ValidateStructure checks no threshold, and Multisignature.ValidateBasic accepts 0 set bits at K=0. Simulate then reports success for a transaction that CheckTx refuses in VerifyBytes. TxSigLimit also does not bound how many such signers a simulated transaction carries, because CountSubKeys counts them as 0. Does a refusal reach the client as a pass here? (catalog: A refusal, busy, deadline, out of gas, reaches the client as a pass or a wrong gas suggestion.)"
+    },
+    {
+      "file": "tm2/pkg/sdk/auth/ante.go",
+      "line": 418,
+      "question": "ValidateSigCount (CountSubKeys) and the pubKey.Address()/Bytes() calls at ante.go:310 and :318 walk the tx-supplied key before ValidateStructure runs. Only amino's maxAnyDepth (64, binary_decode.go:17) and the tx size bound them. Is each walk linear in tx bytes for a wide or deep key that ValidateStructure would later refuse?"
+    },
+    {
+      "file": "tm2/pkg/crypto/keys/client/multisign.go",
+      "line": 181,
+      "question": "validateNestedMultisigs recurses over the keybase multisig key with no depth or key budget, unlike blankSignature (broadcast.go:228). Can a keybase entry imported from a file, deeper or wider than the chain's bounds, drive this client-side recursion?"
+    }
+  ],
+  "bounds": [
+    {
+      "file": "tm2/pkg/crypto/multisig/threshold_pubkey.go",
+      "line": 45,
+      "guards": "MaxNestingDepth=7 (was 6), enforced at :196. It bounds threshold levels, which drive the recursion and per-level signature decodes in DefaultSigVerificationGasConsumer (ante.go:467-484), VerifyBytes (:222-256, which re-runs validate per level) and blankSignature (broadcast.go:229). The tx sender controls the input. Holds: refused in the gas consumer before decoding, simulate included. It admits every branching key up to 8 leaves (caterpillar d levels = d+1 leaves) and refuses 9-16-leaf caterpillars that TxSigLimit 9-16 counts. The ADR documents that gap."
+    },
+    {
+      "file": "tm2/pkg/crypto/multisig/threshold_pubkey.go",
+      "line": 68,
+      "guards": "MaxTotalKeys=32 (was 14), enforced at :183. It bounds the nodes per key, hence the leaves in validate's pairwise duplicate scan (<=31 leaves, 465 pairs per scan, <=2,100 per VerifyBytes across 7 levels) and the bitarray width through Multisignature.ValidateBasic (multisignature.go:108). Leafless threshold constituents count here but count 0 in CountSubKeys, so TxSigLimit does not bound this width. Each VerifyBytes path is bounded, and per tx at most TxSigLimit valid signers plus one refused signer reach VerifyBytes. A run settles the cost (candidate 1)."
+    },
+    {
+      "file": "tm2/pkg/sdk/auth/params.go",
+      "line": 119,
+      "guards": "TxSigLimit <= (MaxTotalKeys+1)/2 = 16 (was 7). Governance writes reach it through WillSetParam (:281, panics) and genesis through InitGenesis -> SetParams (genesis.go:40, params.go:207). I found no unvalidated write path. Holds for width: a full binary tree of 16 leaves has 31 keys, within 32. It does not keep the depth half of the invariant above 8, which is the documented decision."
+    },
+    {
+      "file": "tm2/pkg/sdk/auth/ante.go",
+      "line": 419,
+      "guards": "ValidateSigCount: the sum of CountSubKeys (leaves) over tx-supplied signature pubkeys, at most TxSigLimit. A nil pubkey counts 1 but is refused at ante.go:135 outside simulate and genesis. Leafless constituents count 0, yet a valid signer needs at least one real leaf, so this still bounds real verifications and the number of valid signers per tx."
+    },
+    {
+      "file": "tm2/pkg/sdk/auth/ante.go",
+      "line": 467,
+      "guards": "ValidateStructure runs before UnmarshalCanonical of the multisignature at every level of the gas consumer, so the new constants bound the gas consumer's recursion and decode count."
+    },
+    {
+      "file": "tm2/pkg/crypto/multisig/multisignature.go",
+      "line": 124,
+      "guards": "Exact-threshold rule: bitarray size equals the number of constituents, and set bits equal sigs equal K. It bounds the sub-signatures decoded per level to K <= 31."
+    },
+    {
+      "file": "tm2/pkg/crypto/keys/client/broadcast.go",
+      "line": 228,
+      "guards": "Client-side blankSignature budget (MaxTotalKeys nodes, MaxNestingDepth levels) and the bitarray width check at :254 for a nil pubkey. Both derive from the constants, so they follow the raise. A depth-7 key's leaves are zeroed through the remainingLevels==0 branch, the same result as the leaf branch."
+    },
+    {
+      "file": "tm2/pkg/amino/binary_decode.go",
+      "line": 17,
+      "guards": "maxAnyDepth=64 bounds Any nesting during tx decode, before ValidateStructure. It is above 7, so a depth-7 key still decodes. TestAnteHandlerMultisigAtHighestTxSigLimit round-trips the tx through amino."
+    }
+  ],
+  "share": {"model": "claude-opus-5-5", "effort": "xhigh", "skills": "4b0cc0c", "slot": "B", "lines": 53}
+}
