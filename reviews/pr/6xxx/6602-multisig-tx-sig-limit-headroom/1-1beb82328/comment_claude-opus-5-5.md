@@ -1,5 +1,6 @@
 # Review: [#6602](https://github.com/gnolang/gno/pull/6602)
-Status: open, not yet reviewed by this account, checked at 1beb82328.
+Posted: https://github.com/gnolang/gno/pull/6602#pullrequestreview-6285478542
+Status: posted as COMMENT behind the AI marker at 1beb82328; the PR is open.
 Event: APPROVE
 Verdict: APPROVE, the two bounds and the `tx_sig_limit` cap only widen, and the one open point is a missing line in the ADR's cost table.
 Model: claude-opus-5-5, standard review: finders at xhigh, reflector and judge at high
@@ -12,7 +13,7 @@ Round: 1. Two finders on one critical bundle, one reflector, 2 candidates, each 
 
 This can go in as it is: it only raises the multisig [depth](https://github.com/gnolang/gno/blob/1beb82328deef2ac92073bc856fa3616885d9c0e/tm2/pkg/crypto/multisig/threshold_pubkey.go#L45) and [key-count](https://github.com/gnolang/gno/blob/1beb82328deef2ac92073bc856fa3616885d9c0e/tm2/pkg/crypto/multisig/threshold_pubkey.go#L68) limits, so every multisig key valid today [still validates](https://github.com/gnolang/gno/blob/1beb82328deef2ac92073bc856fa3616885d9c0e/tm2/pkg/crypto/multisig/threshold_pubkey.go#L183). The comment on the cost table of the new ADR is optional.
 
-## tm2/adr/pr6602_multisig_tx_sig_limit_headroom.md:29 [gh](https://github.com/gnolang/gno/blob/1beb82328deef2ac92073bc856fa3616885d9c0e/tm2/adr/pr6602_multisig_tx_sig_limit_headroom.md?plain=1#L29) · [↗](../../../../../.worktrees/gno-review-6602/tm2/adr/pr6602_multisig_tx_sig_limit_headroom.md#L29) · Nit
+## tm2/adr/pr6602_multisig_tx_sig_limit_headroom.md:29 [gh](https://github.com/gnolang/gno/blob/1beb82328deef2ac92073bc856fa3616885d9c0e/tm2/adr/pr6602_multisig_tx_sig_limit_headroom.md?plain=1#L29) · [↗](../../../../../.worktrees/gno-review-6602/tm2/adr/pr6602_multisig_tx_sig_limit_headroom.md#L29) · Nit [posted](https://github.com/gnolang/gno/pull/6602#discussion_r4876884656)
 
 Nit: This duplicate-leaf scan [runs up to 30 times](https://github.com/gnolang/gno/blob/1beb82328deef2ac92073bc856fa3616885d9c0e/tm2/pkg/sdk/auth/ante.go#L363-L379) in one refused transaction at a `tx_sig_limit` of 16. That is about 0.6 ms of work [no fee pays for](https://github.com/gnolang/gno/blob/1beb82328deef2ac92073bc856fa3616885d9c0e/tm2/adr/pr6602_multisig_tx_sig_limit_headroom.md?plain=1#L25), and no total in the table includes it.
 
