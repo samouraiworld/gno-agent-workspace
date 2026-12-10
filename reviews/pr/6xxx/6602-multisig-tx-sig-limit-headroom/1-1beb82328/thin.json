@@ -1,73 +1,81 @@
 {
-  "head": "1beb82328deef2ac92073bc856fa3616885d9c0e",
-  "cells": [
-    {
-      "section": "Amino and wire encodings",
-      "unit": "The new bounds change consensus with no height gate. Does gnoland-1 have any block after 2,158,759 (past the ADR's gnoreplay coverage) whose DeliverTx result changes under them: a signature with a 15-32-key or exactly-7-level multisig, or an executed tx_sig_limit write of 8-16 that panicked under the old cap?",
-      "files": [
-        "tm2/pkg/crypto/multisig/threshold_pubkey.go"
-      ],
-      "why": "a lead find:tm2-pkg:A-lines+removed returned"
-    },
-    {
-      "section": "none",
-      "unit": "This ADR still gives the bounds as MaxNestingDepth (6) and MaxTotalKeys (14), and unlike acd01fa29 it gets no superseded banner. Does its signer-reduction analysis ('reduces K=4 to one or two signers') change at 32 keys and depth 7?",
-      "files": [
-        "tm2/adr/pr6504_multisig_unique_leaf_keys.md"
-      ],
-      "why": "a lead find:tm2-pkg:A-lines+removed returned"
-    },
-    {
-      "section": "none",
-      "unit": "callers one hop out from the slice pack",
-      "files": [
-        "contribs/gnogenesis (verify, fork)",
-        "tm2/pkg/crypto/keys/client/add_multisig.go"
-      ],
-      "why": "slices.md and diff-blank.md were missing from the run directory. Hunks were derived as trees/base vs head-nocomments. Callers were found by grep for the constants, TxSigLimit and VerifyBytes paths in ante.go and broadcast.go. The gnogenesis and add_multisig callers, which reach the constants only through validate and the checked constructor, were not opened."
-    },
-    {
-      "section": "none",
-      "unit": "In simulate mode (verifySig false), a signer whose root threshold key has K=0 (the leaflessTx shape) passes the gas consumer: ValidateStructure checks no threshold, and Multisignature.ValidateBasic accepts 0 set bits at K=0. Simulate then reports success for a transaction that CheckTx refuses in VerifyBytes. TxSigLimit also does not bound how many such signers a simulated transaction carries, because CountSubKeys counts them as 0. Does a refusal reach the client as a pass here? (catalog: A refusal, busy, deadline, out of gas, reaches the client as a pass or a wrong gas suggestion.)",
-      "files": [
-        "tm2/pkg/sdk/auth/ante.go"
-      ],
-      "why": "a lead find:tm2-pkg:B-reach+bounds+catalog returned"
-    },
-    {
-      "section": "none",
-      "unit": "ValidateSigCount (CountSubKeys) and the pubKey.Address()/Bytes() calls at ante.go:310 and :318 walk the tx-supplied key before ValidateStructure runs. Only amino's maxAnyDepth (64, binary_decode.go:17) and the tx size bound them. Is each walk linear in tx bytes for a wide or deep key that ValidateStructure would later refuse?",
-      "files": [
-        "tm2/pkg/sdk/auth/ante.go"
-      ],
-      "why": "a lead find:tm2-pkg:B-reach+bounds+catalog returned"
-    },
-    {
-      "section": "none",
-      "unit": "validateNestedMultisigs recurses over the keybase multisig key with no depth or key budget, unlike blankSignature (broadcast.go:228). Can a keybase entry imported from a file, deeper or wider than the chain's bounds, drive this client-side recursion?",
-      "files": [
-        "tm2/pkg/crypto/keys/client/multisign.go"
-      ],
-      "why": "a lead find:tm2-pkg:B-reach+bounds+catalog returned"
-    },
-    {
-      "section": "Amino and wire encodings",
-      "unit": "slice pack, blanked diff and project review notes",
-      "files": [
-        "tm2/pkg/crypto/multisig/threshold_pubkey.go",
-        "tm2/pkg/sdk/auth/params.go"
-      ],
-      "why": "run/slices.md, run/diff-blank.md and run/project/finder.md do not exist at the paths handed. I rebuilt the hunks by diffing trees/base against head-nocomments and dropping comment-only lines, and found callers and callees by grep over head-nocomments rather than from the pack."
-    },
-    {
-      "section": "Amino and wire encodings",
-      "unit": "test files walked through their non-comment diff, not whole",
-      "files": [
-        "tm2/pkg/crypto/multisig/threshold_pubkey_test.go",
-        "tm2/pkg/sdk/auth/ante_multisig_test.go",
-        "tm2/adr/acd01fa29_multisig_key_structure_bounds.md"
-      ],
-      "why": "With no blanked diff available, I read the added and changed test lines plus the leaflessTx helper (ante_multisig_test.go:300-360, 440-520). For the acd01fa29 ADR I read only its 2-line change."
-    }
-  ]
+ "head": "1beb82328deef2ac92073bc856fa3616885d9c0e",
+ "cells": [
+  {
+   "section": "Amino and wire encodings",
+   "unit": "The new bounds change consensus with no height gate. Does gnoland-1 have any block after 2,158,759 (past the ADR's gnoreplay coverage) whose DeliverTx result changes under them: a signature with a 15-32-key or exactly-7-level multisig, or an executed tx_sig_limit write of 8-16 that panicked under the old cap?",
+   "files": [
+    "tm2/pkg/crypto/multisig/threshold_pubkey.go"
+   ],
+   "why": "a lead find:tm2-pkg:A-lines+removed returned",
+   "settled": "Half settled, half left to the release replay. No limit write exists: live gnoland-1 at height 2,187,413 answers `params/auth:p:tx_sig_limit = \"7\"`, and GovDAO proposals #0-#21 set halt heights, members, validators, allowlists and the ugnot unlock, none tx_sig_limit. A multisig of 15-32 keys or 7 levels after 2,158,759 needs a tx index or a replay; aeddi commits to replaying the release candidate up to the halt: https://github.com/gnolang/gno/pull/6602#issuecomment-7563258329"
+  },
+  {
+   "section": "none",
+   "unit": "This ADR still gives the bounds as MaxNestingDepth (6) and MaxTotalKeys (14), and unlike acd01fa29 it gets no superseded banner. Does its signer-reduction analysis ('reduces K=4 to one or two signers') change at 32 keys and depth 7?",
+   "files": [
+    "tm2/adr/pr6504_multisig_unique_leaf_keys.md"
+   ],
+   "why": "a lead find:tm2-pkg:A-lines+removed returned",
+   "settled": "A defect: round 2 confirmed it, the older ADR still states the old limits with no superseded note, https://github.com/gnolang/gno/blob/1beb82328deef2ac92073bc856fa3616885d9c0e/tm2/adr/pr6504_multisig_unique_leaf_keys.md?plain=1#L18"
+  },
+  {
+   "section": "none",
+   "unit": "callers one hop out from the slice pack",
+   "files": [
+    "contribs/gnogenesis (verify, fork)",
+    "tm2/pkg/crypto/keys/client/add_multisig.go"
+   ],
+   "why": "slices.md and diff-blank.md were missing from the run directory. Hunks were derived as trees/base vs head-nocomments. Callers were found by grep for the constants, TxSigLimit and VerifyBytes paths in ante.go and broadcast.go. The gnogenesis and add_multisig callers, which reach the constants only through validate and the checked constructor, were not opened.",
+   "settled": "No defect: gnokey add multisig builds through NewPubKeyMultisigThresholdChecked, https://github.com/gnolang/gno/blob/1beb82328deef2ac92073bc856fa3616885d9c0e/tm2/pkg/crypto/keys/client/add_multisig.go#L109, and gnogenesis verify checks through std.VerifySignaturePayload, https://github.com/gnolang/gno/blob/1beb82328deef2ac92073bc856fa3616885d9c0e/contribs/gnogenesis/internal/verify/verify.go#L124; both read the same constants as the chain."
+  },
+  {
+   "section": "none",
+   "unit": "In simulate mode (verifySig false), a signer whose root threshold key has K=0 (the leaflessTx shape) passes the gas consumer: ValidateStructure checks no threshold, and Multisignature.ValidateBasic accepts 0 set bits at K=0. Simulate then reports success for a transaction that CheckTx refuses in VerifyBytes. TxSigLimit also does not bound how many such signers a simulated transaction carries, because CountSubKeys counts them as 0. Does a refusal reach the client as a pass here? (catalog: A refusal, busy, deadline, out of gas, reaches the client as a pass or a wrong gas suggestion.)",
+   "files": [
+    "tm2/pkg/sdk/auth/ante.go"
+   ],
+   "why": "a lead find:tm2-pkg:B-reach+bounds+catalog returned",
+   "settled": "By design and unchanged: simulate skips signature verification for every signer, https://github.com/gnolang/gno/blob/1beb82328deef2ac92073bc856fa3616885d9c0e/tm2/pkg/sdk/auth/ante.go#L243, so a K=0 key passing simulate is one case of that; the K=0 refusal sits in validate, https://github.com/gnolang/gno/blob/1beb82328deef2ac92073bc856fa3616885d9c0e/tm2/pkg/crypto/multisig/threshold_pubkey.go#L112, which reads neither limit, and ante.go is outside the diff."
+  },
+  {
+   "section": "none",
+   "unit": "ValidateSigCount (CountSubKeys) and the pubKey.Address()/Bytes() calls at ante.go:310 and :318 walk the tx-supplied key before ValidateStructure runs. Only amino's maxAnyDepth (64, binary_decode.go:17) and the tx size bound them. Is each walk linear in tx bytes for a wide or deep key that ValidateStructure would later refuse?",
+   "files": [
+    "tm2/pkg/sdk/auth/ante.go"
+   ],
+   "why": "a lead find:tm2-pkg:B-reach+bounds+catalog returned",
+   "settled": "Pre-existing and unchanged by the limits: CountSubKeys at https://github.com/gnolang/gno/blob/1beb82328deef2ac92073bc856fa3616885d9c0e/tm2/pkg/std/tx.go#L56 is outside the diff (`git diff a9d308e 1beb823 -- tm2/pkg/std/tx.go` is empty), and amino refuses a key nested past 64 levels at decode, before it runs: https://github.com/gnolang/gno/blob/1beb82328deef2ac92073bc856fa3616885d9c0e/tm2/pkg/amino/binary_decode.go#L17"
+  },
+  {
+   "section": "none",
+   "unit": "validateNestedMultisigs recurses over the keybase multisig key with no depth or key budget, unlike blankSignature (broadcast.go:228). Can a keybase entry imported from a file, deeper or wider than the chain's bounds, drive this client-side recursion?",
+   "files": [
+    "tm2/pkg/crypto/keys/client/multisign.go"
+   ],
+   "why": "a lead find:tm2-pkg:B-reach+bounds+catalog returned",
+   "settled": "Pre-existing, client side and bounded: validateNestedMultisigs at https://github.com/gnolang/gno/blob/1beb82328deef2ac92073bc856fa3616885d9c0e/tm2/pkg/crypto/keys/client/multisign.go#L181 is outside the diff, and its depth is the key's, which amino caps at 64 levels on decode, https://github.com/gnolang/gno/blob/1beb82328deef2ac92073bc856fa3616885d9c0e/tm2/pkg/amino/binary_decode.go#L17."
+  },
+  {
+   "section": "Amino and wire encodings",
+   "unit": "slice pack, blanked diff and project review notes",
+   "files": [
+    "tm2/pkg/crypto/multisig/threshold_pubkey.go",
+    "tm2/pkg/sdk/auth/params.go"
+   ],
+   "why": "run/slices.md, run/diff-blank.md and run/project/finder.md do not exist at the paths handed. I rebuilt the hunks by diffing trees/base against head-nocomments and dropping comment-only lines, and found callers and callees by grep over head-nocomments rather than from the pack.",
+   "settled": "Covered by round 2, whose finder read its inputs and walked all 7 changed files: `walked: 7 files, unfinished: mutation checks only`."
+  },
+  {
+   "section": "Amino and wire encodings",
+   "unit": "test files walked through their non-comment diff, not whole",
+   "files": [
+    "tm2/pkg/crypto/multisig/threshold_pubkey_test.go",
+    "tm2/pkg/sdk/auth/ante_multisig_test.go",
+    "tm2/adr/acd01fa29_multisig_key_structure_bounds.md"
+   ],
+   "why": "With no blanked diff available, I read the added and changed test lines plus the leaflessTx helper (ante_multisig_test.go:300-360, 440-520). For the acd01fa29 ADR I read only its 2-line change.",
+   "settled": "Each limit moved by one turns a test red: `MaxTotalKeys = 31: TestTotalKeys`, `MaxTotalKeys = 33: TestTotalKeys`, `MaxNestingDepth = 6: TestBranchingKeyDepth`, `MaxNestingDepth = 8: TestBranchingKeyDepth`."
+  }
+ ]
 }

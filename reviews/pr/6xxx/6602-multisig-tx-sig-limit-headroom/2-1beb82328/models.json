@@ -1,0 +1,26 @@
+{
+ "find:tm2-pkg:AB-lines+removed+reach+bounds+catalog@opus-5-5/high": {
+  "model": "claude-opus-5-5",
+  "harness": "claude",
+  "effort": "high",
+  "cost": 1.5429362,
+  "session": "25c5a8cb-f97d-4a52-baa0-13c0078c6713",
+  "code": 0
+ },
+ "reflect@opus-5-5/medium": {
+  "model": "claude-opus-5-5",
+  "harness": "claude",
+  "effort": "medium",
+  "cost": 0.5836408,
+  "session": "965acec4-a471-4303-aaa3-8362b18d7b24",
+  "code": 0
+ },
+ "judge:pr6504_multisig_unique_leaf_keys.md+2:AB-lines+removed+reach+bounds+catalog@opus-5-5/medium": {
+  "model": "claude-opus-5-5",
+  "harness": "claude",
+  "effort": "medium",
+  "cost": 1.3607396,
+  "session": "12b9d24e-5d96-40d2-9e7b-3cda29d42ec3",
+  "code": 0
+ }
+}

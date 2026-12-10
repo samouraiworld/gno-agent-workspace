@@ -1,0 +1,34 @@
+[
+  {
+    "angle": "A",
+    "band": "Nit",
+    "file": "tm2/adr/pr6504_multisig_unique_leaf_keys.md",
+    "index": 4,
+    "line": 18,
+    "state": "CONFIRMED"
+  },
+  {
+    "angle": "B",
+    "band": "Nit",
+    "file": "tm2/pkg/crypto/multisig/threshold_pubkey.go",
+    "index": 1,
+    "line": 68,
+    "state": "PLAUSIBLE"
+  },
+  {
+    "angle": "bound",
+    "band": "Suggestion",
+    "file": "tm2/pkg/crypto/multisig/threshold_pubkey.go",
+    "index": 2,
+    "line": 226,
+    "state": "CONFIRMED"
+  },
+  {
+    "angle": "A",
+    "band": "Suggestion",
+    "file": "tm2/pkg/sdk/auth/params.go",
+    "index": 3,
+    "line": 119,
+    "state": "CONFIRMED"
+  }
+]

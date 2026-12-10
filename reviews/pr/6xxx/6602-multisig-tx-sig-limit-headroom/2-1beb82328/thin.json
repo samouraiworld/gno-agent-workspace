@@ -1,0 +1,34 @@
+{
+ "head": "1beb82328deef2ac92073bc856fa3616885d9c0e",
+ "cells": [
+  {
+   "section": "none",
+   "unit": "CountSubKeys recurses over an amino-decoded pubkey before ValidateStructure bounds its depth (ValidateSigCount runs at ante.go:120 before the gas consumer). What bounds that recursion: the amino decoder's own depth limit?",
+   "files": [
+    "tm2/pkg/std/tx.go"
+   ],
+   "why": "a lead find:tm2-pkg:AB-lines+removed+reach+bounds+catalog returned",
+   "settled": "Pre-existing and unchanged by the limits: CountSubKeys at https://github.com/gnolang/gno/blob/1beb82328deef2ac92073bc856fa3616885d9c0e/tm2/pkg/std/tx.go#L56 is outside the diff (`git diff a9d308e 1beb823 -- tm2/pkg/std/tx.go` is empty), and amino refuses a key nested past 64 levels at decode, before it runs: https://github.com/gnolang/gno/blob/1beb82328deef2ac92073bc856fa3616885d9c0e/tm2/pkg/amino/binary_decode.go#L17"
+  },
+  {
+   "section": "none",
+   "unit": "An older gnokey blanks with the 14/6 budget and zeroes the depth-7 or 15th+ sub-signatures, so simulate against a new node fails with 'not a valid multisignature' for keys the node accepts. Is a client/node version skew in simulation acceptable?",
+   "files": [
+    "tm2/pkg/crypto/keys/client/broadcast.go"
+   ],
+   "why": "a lead find:tm2-pkg:AB-lines+removed+reach+bounds+catalog returned",
+   "settled": "An upgrade note, not a defect: an older gnokey checks the key against its own 14/6 limits and blanks the signature when it fails, https://github.com/gnolang/gno/blob/1beb82328deef2ac92073bc856fa3616885d9c0e/tm2/pkg/crypto/keys/client/broadcast.go#L250, so simulating a key past those limits needs the new gnokey; the 4-of-8 treasury keys, 9 keys and 1 level, are inside the old limits."
+  },
+  {
+   "section": "SDK baseapp, ante, auth and bank",
+   "unit": "tests walk: mutation checks of the new unit tests and txtar (e.g. revert MaxTotalKeys to 14 and confirm TestWillSetParam/TestAnteHandlerMultisigAtHighestTxSigLimit go red)",
+   "files": [
+    "tm2/pkg/sdk/auth/ante_multisig_test.go",
+    "tm2/pkg/crypto/multisig/threshold_pubkey_test.go",
+    "gno.land/pkg/integration/testdata/gnokey_multisig_tx_sig_limit.txtar"
+   ],
+   "why": "finder runs no test; read only, no defect found on read",
+   "settled": "Each limit moved by one turns a test red: `MaxTotalKeys = 31: TestTotalKeys`, `MaxTotalKeys = 33: TestTotalKeys`, `MaxNestingDepth = 6: TestBranchingKeyDepth`, `MaxNestingDepth = 8: TestBranchingKeyDepth`."
+  }
+ ]
+}
