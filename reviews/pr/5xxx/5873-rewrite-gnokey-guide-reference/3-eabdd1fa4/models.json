@@ -1,0 +1,34 @@
+{
+ "find:all:claims@opus-5-5/high": {
+  "model": "claude-opus-5-5",
+  "harness": "claude",
+  "effort": "high",
+  "cost": 0.7764139999999999,
+  "session": "4005f298-d5e9-470c-8d64-4f1258f9d926",
+  "code": 0
+ },
+ "group@opus-5-5/high": {
+  "model": "claude-opus-5-5",
+  "harness": "claude",
+  "effort": "high",
+  "cost": 0.11688680000000001,
+  "session": "0b045a25-0eec-431d-978e-65076bd78ec4",
+  "code": 0
+ },
+ "reflect@opus-5-5/high": {
+  "model": "claude-opus-5-5",
+  "harness": "claude",
+  "effort": "high",
+  "cost": 0.7183214,
+  "session": "b16bb347-aa13-4e8e-bf3e-c8764d0b049d",
+  "code": 0
+ },
+ "judge:README.md:claims@opus-5-5/high": {
+  "model": "claude-opus-5-5",
+  "harness": "claude",
+  "effort": "high",
+  "cost": 1.0934182,
+  "session": "6ffffb78-177f-4818-8ee7-0a58d8e8f0ea",
+  "code": 0
+ }
+}

@@ -1,0 +1,26 @@
+[
+  {
+    "angle": "claims",
+    "band": "Nit",
+    "file": "gno.land/cmd/gnokey/README.md",
+    "index": 1,
+    "line": 211,
+    "state": "CONFIRMED"
+  },
+  {
+    "angle": "claims",
+    "band": "Nit",
+    "file": "gno.land/cmd/gnokey/README.md",
+    "index": 2,
+    "line": 154,
+    "state": "CONFIRMED"
+  },
+  {
+    "angle": "claims",
+    "band": "Nit",
+    "file": "gno.land/cmd/gnokey/README.md",
+    "index": 3,
+    "line": 227,
+    "state": "CONFIRMED"
+  }
+]

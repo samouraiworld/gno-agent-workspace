@@ -1,0 +1,79 @@
+{
+  "candidates": [
+    {
+      "file": "gno.land/cmd/gnokey/README.md",
+      "line": 211,
+      "angle": "claims",
+      "summary": "the multisig verify example now pins -chainid dev inside the testnet-targeted Verifying section, and the multisig note's testnet instructions do not cover verify",
+      "failure_scenario": "A multisig member on the testnet signs with -chainid onyx-1 as the note at lines 224-228 says, then follows 'Verifying a signature' to check a cosigner's alice-sig.json, copying `-chainid dev`: gnokey verify reports the valid signature as invalid, and the member can refuse a good signature",
+      "verify_by": "read README lines 224-228: the note names only `gnokey sign`, `gnokey query` and `gnokey broadcast`, not `gnokey verify`, and line 211 sits in the section whose other examples (193, 201) use the testnet; then sign a tx with -chainid onyx-1 -output-document sig.json and run `gnokey verify -tx-path tx.json -sig-path sig.json -chainid dev -account-number N -account-sequence S key`: expect an error for a valid signature",
+      "fix_kind": "comment",
+      "band": "Warning",
+      "quote": "  -chainid dev \\",
+      "mechanism": "verify recomputes the sign bytes with the given chain ID, so a dev chain ID against a signature made for the testnet fails, and the note that tells testnet users what to change omits verify and comes after this example",
+      "trigger": "a testnet multisig member copying the verify example as written",
+      "checked": true,
+      "run": false,
+      "evidence": "",
+      "repro_path": "",
+      "disclosure": false,
+      "catalog_line": ""
+    },
+    {
+      "file": "gno.land/cmd/gnokey/README.md",
+      "line": 154,
+      "angle": "claims",
+      "summary": "the airgapped and verify examples use <chain-id> and the testnet, but the placeholder is defined only under `session create`, worded as covering the session examples",
+      "failure_scenario": "A reader who lands on #airgapped-signing finds `-chainid \"<chain-id>\"` with no definition: the only one, at lines 51-54, says 'The session examples target the testnet'",
+      "verify_by": "grep -n '<chain-id>' gno.land/cmd/gnokey/README.md: uses at 76, 95, 107, 154, 201, 226; definition only at 51-54, scoped to session examples",
+      "fix_kind": "comment",
+      "band": "Nit",
+      "quote": "  -tx-path deposit.tx -chainid \"<chain-id>\" \\",
+      "mechanism": "the placeholder definition is scoped by its own sentence to the Session section",
+      "trigger": "reading the Airgapped signing section on its own",
+      "checked": true,
+      "run": false,
+      "evidence": "",
+      "repro_path": "",
+      "disclosure": false,
+      "catalog_line": ""
+    },
+    {
+      "file": "gno.land/cmd/gnokey/README.md",
+      "line": 227,
+      "angle": "claims",
+      "summary": "the multisig note says the commands run on a local chain and tells testnet users to add -remote to `gnokey query`, but the multisig section has no query command: it sends readers to airgapped step 1, whose query already carries the testnet remote",
+      "failure_scenario": "A gnodev user follows 'fetched as in airgapped signing step 1' (line ~285), copies the query with -remote rpc.latest.testnets.gno.land, gets the testnet account's number and sequence (or none), signs with them, and the local broadcast fails",
+      "verify_by": "grep -n 'gnokey query' gno.land/cmd/gnokey/README.md: the only query is line 130 with the testnet remote; the multisig section points to it",
+      "fix_kind": "comment",
+      "band": "Nit",
+      "quote": "`gnokey sign`, and `-remote https://rpc.latest.testnets.gno.land:443` to",
+      "mechanism": "the local-chain default the note declares is contradicted by the one query command the section reuses",
+      "trigger": "running the multisig flow on gnodev as the note says",
+      "checked": true,
+      "run": false,
+      "evidence": "",
+      "repro_path": "",
+      "disclosure": false,
+      "catalog_line": ""
+    }
+  ],
+  "dropped": [
+    {"file": "gno.land/cmd/gnokey/README.md", "line": 179, "angle": "claims", "summary": "wugnot Deposit with -send 1000ugnot meets the realm's minimum", "settled_by": "examples/gno.land/r/gnoland/wugnot/wugnot.gno:21 `ugnotMinDeposit  int64 = 1000` and :40 require(amount >= ugnotMinDeposit)"},
+    {"file": "gno.land/cmd/gnokey/README.md", "line": 293, "angle": "claims", "summary": "a 2-of-3 takes exactly 2 signatures", "settled_by": "tm2/pkg/crypto/keys/client/multisign.go:147-150 `The chain takes exactly K signatures ... pass exactly %d --signature files`; threshold_pubkey.go:217 'exactly k signatures'; added by 741bab0d1 (#6504)"},
+    {"file": "gno.land/cmd/gnokey/README.md", "line": 225, "angle": "claims", "summary": "gnokey defaults are the dev chain ID and 127.0.0.1:26657, matching gnodev", "settled_by": "tm2/pkg/crypto/keys/client/sign.go:70 \"dev\", maketx.go:124 \"dev\", common.go:27 Remote \"127.0.0.1:26657\"; contribs/gnodev/command_local.go:30 chainId \"dev\", :36 nodeRPCListenerAddr \"127.0.0.1:26657\""},
+    {"file": "gno.land/cmd/gnokey/README.md", "line": 77, "angle": "claims", "summary": "rpc.latest.testnets.gno.land is the current testnet RPC; linked Networks and gnodev pages exist", "settled_by": "docs/resources/gnoland-networks.md:13 '`https://rpc.latest.testnets.gno.land:443` always points at the current testnet'; ls docs/resources/gnoland-networks.md docs/resources/gnodev.md both present"},
+    {"file": "docs/resources/gnokey.md", "line": 247, "angle": "claims", "summary": "default_deposit is 100,000,000ugnot by default", "settled_by": "gno.land/pkg/sdk/vm/params.go:40 `depositDefault = \"100000000ugnot\"`"},
+    {"file": "docs/resources/gnokey.md", "line": 244, "angle": "claims", "summary": "whoever frees the data gets the deposit back unless ugnot is restricted", "settled_by": "docs/resources/storage-deposit.md:19-22 and :48-52; gno.land/pkg/sdk/vm/keeper.go:2606 refundStorageDeposit(ctx, receiver, ...) with RefundWithheld: isRestricted at :2619"},
+    {"file": "docs/resources/gnokey.md", "line": 245, "angle": "claims", "summary": "-max-deposit exists on maketx run", "settled_by": "gno.land/pkg/keyscli/run.go:53 \"max-deposit\""},
+    {"file": "docs/resources/gnokey.md", "line": 243, "angle": "claims", "summary": "storage-deposit link target exists", "settled_by": "ls docs/resources/storage-deposit.md present"}
+  ],
+  "unfinished": [],
+  "walked": ["gno.land/cmd/gnokey/README.md", "docs/resources/gnokey.md"],
+  "leads": [
+    {"file": "gno.land/cmd/gnokey/README.md", "line": 76, "question": "Does the chain behind rpc.latest.testnets.gno.land (onyx-1) run v1.8.x, so session accounts (29f640f07, in v1.8.0) and the exact-K multisig rule (#6504) both hold there? Query the node's version."},
+    {"file": "gno.land/cmd/gnokey/README.md", "line": 180, "question": "Do 15000ugnot / 15000000 gas meet onyx-1's minimum gas price, and is 15000000 enough gas for wugnot.Deposit there? A -broadcast with -dry-run (or simulate) on the testnet settles it."}
+  ],
+  "bounds": [],
+  "share": {"model": "claude-opus-5-5", "effort": "high", "skills": "11f6b5c"}
+}
